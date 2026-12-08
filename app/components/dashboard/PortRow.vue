@@ -71,9 +71,12 @@ const address = computed<string | null>(() => {
       return sensorSummary(c)
     case 'led_strip':
       return props.port.pin == null ? null : `GPIO ${props.port.pin} · ${String(c.length ?? '?')} LED · DMA ${String(c.dma ?? '?')}/${String(c.channel ?? '?')}`
-    case 'relay':
-      if (typeof c.expander === 'string') return `${c.expander} · ${t('dashboard.ports.list.channel')} ${String(c.channel ?? '?')}`
-      return props.port.pin == null ? null : `GPIO ${props.port.pin}${c.activeLow ? ` · ${t('dashboard.ports.list.active_low')}` : ''}`
+    case 'relay': {
+      // "On at rest" is what the reader must not miss: the output is live without any clip.
+      const rest = c.defaultOn === true ? ` · ${t('dashboard.ports.list.default_on')}` : ''
+      if (typeof c.expander === 'string') return `${c.expander} · ${t('dashboard.ports.list.channel')} ${String(c.channel ?? '?')}${rest}`
+      return props.port.pin == null ? null : `GPIO ${props.port.pin}${c.activeLow ? ` · ${t('dashboard.ports.list.active_low')}` : ''}${rest}`
+    }
     case 'gpio_expander':
       return `${String(c.chip ?? 'mcp23017')} · I2C 0x${typeof c.address === 'number' ? c.address.toString(16) : '?'} · bus ${String(c.bus ?? 1)}${c.activeLow ? ` · ${t('dashboard.ports.list.active_low')}` : ''}`
     case 'moving_head': {
